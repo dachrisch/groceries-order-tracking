@@ -154,10 +154,15 @@ Bot:
 
 Integrations: `GET /api/settings/integrations`,
 `POST/DELETE /api/settings/integrations/knuspr`,
-`POST /api/settings/integrations/knuspr/sync`.
+`POST /api/settings/integrations/knuspr/sync`,
+`GET /api/settings/integrations/knuspr/sync/jobs/:id`.
 
-The sync route runs the whole learning pipeline: rebuild product groups →
-detect occasions → match bot runs to orders → tag occasion orders.
+The sync route imports orders, rebuilds product groups and matches bot runs in the
+request, then answers `202 { importedCount, jobId, status }`. Occasion naming and
+recipe discovery — the only LLM calls in the pipeline — run in the learning job
+(`src/lib/bot/learning-jobs.ts`); poll the job route for `pending|running|done|error`.
+One learning job runs per user; a second `POST` returns the running job's id. The
+registry is in memory, so a restart answers `404` and the UI can simply sync again.
 
 ## Models (`src/models/`)
 

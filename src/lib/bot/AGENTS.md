@@ -31,9 +31,12 @@ Supporting libs: `../opencode-client.ts` (session → prompt → poll → JSON),
 
 ## Pipeline
 
-Sync → `rebuildProductGroups` → `detectOccasions` (stores `BotSettings.lastDetection`
-stats; only deletes `source: detected` occasions) → `matchRunsToOrders` (+ recipe
-learning) → `tagOccasionOrders` → `discoverRecipes` (background, not awaited).
+Sync → `rebuildProductGroups` → `matchRunsToOrders` (+ recipe learning) → answers
+`202 { jobId }`; the learning job (`learning-jobs.ts`) then runs `detectOccasions`
+(stores `BotSettings.lastDetection` stats; only deletes `source: detected` occasions,
+and tags occasion orders itself) → `discoverRecipes`. The job is in memory and
+reused while one is running for the same user; the UI polls it instead of holding
+the HTTP request open.
 
 Chat: `parsePlan` → per action: weekly (`until` → horizon), confirmed occasion,
 or draft (existing draft/suggestion, else `resolveRecipe`) → confirmed actions

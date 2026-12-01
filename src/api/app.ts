@@ -12,7 +12,7 @@ import { handleGetInventory } from './controllers/inventory.controller';
 import { handleGetLocation, handleUpdateLocation } from './controllers/location.controller';
 import { handleGetProducts, handleSearch, handleUpdateProductLink } from './controllers/browse.controller';
 import { handleGetActivity, handleGetActivityEntry } from './controllers/activity.controller';
-import { handleListIntegrations, handleConnectKnuspr, handleDisconnectKnuspr, handleSyncKnuspr } from './controllers/settings.controller';
+import { handleListIntegrations, handleConnectKnuspr, handleDisconnectKnuspr, handleSyncKnuspr, handleGetSyncJob } from './controllers/settings.controller';
 import { handleAddToCart, handleGetCart } from './controllers/cart.controller';
 import { handleAddToBasket, handleUndoBasketRun } from './controllers/basket.controller';
 import {
@@ -186,6 +186,7 @@ app.get('/api/settings/integrations', auth, handleListIntegrations);
 app.post('/api/settings/integrations/knuspr', auth, handleConnectKnuspr);
 app.delete('/api/settings/integrations/knuspr', auth, handleDisconnectKnuspr);
 app.post('/api/settings/integrations/knuspr/sync', auth, handleSyncKnuspr);
+app.get('/api/settings/integrations/knuspr/sync/jobs/:id', auth, handleGetSyncJob);
 
 // EDEKA / EASY Shopper (in-store). Purchases arrive from the capture sidecar; list
 // planning and share-link creation talk to the integration's own device account.
