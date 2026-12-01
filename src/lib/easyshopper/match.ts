@@ -39,11 +39,13 @@ const STOPWORDS = new Set(['und', 'oder', 'mit', 'ohne', 'der', 'die', 'das', 'e
 
 /** Split a raw line — typed by the shopper or transcribed from a photo — into a quantity and the product text. */
 export function parseListLine(raw: string): ListLine | null {
+  if (raw.length > 200) return null;
   const text = raw.trim().replace(/\s+/g, ' ');
   if (!text) return null;
-  const quantityMatch = /^(\d{1,3})\s*(?:x|×|\*)\s*(.+)$/i.exec(text);
-  if (quantityMatch) {
-    return { text: quantityMatch[2].trim(), quantity: Number(quantityMatch[1]) };
+  const quantityPrefix = /^(\d{1,3})\s*(?:x|×|\*)\s*/i.exec(text);
+  const remainder = quantityPrefix ? text.slice(quantityPrefix[0].length).trim() : '';
+  if (quantityPrefix && remainder) {
+    return { text: remainder, quantity: Number(quantityPrefix[1]) };
   }
   return { text, quantity: 1 };
 }

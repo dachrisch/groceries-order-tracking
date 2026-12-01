@@ -26,7 +26,7 @@ export async function handleRegister(req: Request, res: Response) {
   }
 
   const { name, email, password } = result.data;
-  const existingUser = await User.findOne({ email });
+  const existingUser = await User.findOne({ email: { $eq: email } });
   if (existingUser) {
     return res.status(400).json({ error: 'User already exists' });
   }
@@ -43,7 +43,7 @@ export async function handleLogin(req: Request, res: Response) {
   }
 
   const { email, password } = result.data;
-  const user = await User.findOne({ email });
+  const user = await User.findOne({ email: { $eq: email } });
   if (!user || !(await bcrypt.compare(password, user.password))) {
     return res.status(401).json({ error: 'Invalid credentials' });
   }
