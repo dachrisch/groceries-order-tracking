@@ -13,11 +13,13 @@ import {
 } from 'lucide-solid';
 import { BotPanel } from './components/BotPanel';
 import { AskHub } from './components/AskHub';
+import { CartSummary } from './components/CartSummary';
 import { ListFlow } from './components/ListFlow';
 import { SearchOverlay } from './components/SearchOverlay';
 import { LocationChip } from './components/LocationChip';
 import { StatePanel } from './components/StatePanel';
 import { LocationProvider } from './lib/location';
+import { CartProvider } from './lib/cart-store';
 import { fetchWithTimeout, loadFailureCopy } from './lib/request';
 import { askHubOpen, openAsk, openSearch } from './lib/overlays';
 
@@ -37,7 +39,12 @@ const NAV = [
 ];
 
 const MOBILE_LEFT = NAV.slice(0, 2);
-const MOBILE_RIGHT = NAV.slice(2);
+/**
+ * Settings is not a mobile tab: the bar is five slots and the cart earns one.
+ * Settings lives in the avatar menu on a phone and stays a sidebar row on a
+ * desktop, where there is room for it.
+ */
+const MOBILE_RIGHT = NAV.slice(2, 3);
 
 export function App(props: { children?: JSX.Element }) {
   const [user, setUser] = createSignal<{ name: string; email: string } | null>(null);
@@ -134,6 +141,7 @@ export function App(props: { children?: JSX.Element }) {
         <Show when={user() && !isAuthPage()}>
           {/* Mounted with the session so the first read is authenticated. */}
           <LocationProvider>
+            <CartProvider>
             {/* drawer lg:drawer-open: desktop always shows the sidebar; mobile uses the tab bar */}
           <div class={`drawer lg:drawer-open ${sidebarCollapsed() ? 'lg:drawer-collapsed' : ''}`}>
             <input id="mobile-drawer" type="checkbox" class="drawer-toggle" />
@@ -191,6 +199,11 @@ export function App(props: { children?: JSX.Element }) {
                           <div class="truncate text-sm font-semibold">{user()?.name}</div>
                           <div class="truncate text-[11px] opacity-60">{user()?.email}</div>
                         </div>
+                      </li>
+                      <li>
+                        <A href="/settings" class="gap-2">
+                          <SettingsIcon size={16} /> Settings
+                        </A>
                       </li>
                       <li>
                         <button onClick={handleLogout} class="text-error">
@@ -296,6 +309,7 @@ export function App(props: { children?: JSX.Element }) {
                 </div>
 
                 <div class="mt-auto space-y-3 border-t border-base-300/75 bg-base-100/85 p-4">
+                  <CartSummary variant="sidebar" compact={sidebarCollapsed()} />
                   <div
                     class={`flex items-center gap-3 rounded-xl bg-base-200/40 p-2.5 ${
                       sidebarCollapsed() ? 'justify-center' : ''
@@ -374,6 +388,7 @@ export function App(props: { children?: JSX.Element }) {
                   </A>
                 )}
               </For>
+              <CartSummary variant="bar" />
             </div>
           </nav>
 
@@ -381,6 +396,7 @@ export function App(props: { children?: JSX.Element }) {
           <AskHub />
           <ListFlow />
           <SearchOverlay />
+            </CartProvider>
           </LocationProvider>
         </Show>
 
