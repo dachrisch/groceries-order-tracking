@@ -24,7 +24,8 @@ import {
 import { StatePanel } from '../components/StatePanel';
 import { destinationLabel, providerLabel, useLocation } from '../lib/location';
 import { relativeDays } from '../lib/format';
-import { fetchWithTimeout } from '../lib/request';
+import { fetchWithTimeout, isTimeout } from '../lib/request';
+import { readSyncJob, syncJobCopy, type SyncJob } from '../lib/knuspr-sync';
 import {
   captureLabel,
   captureState as captureStateOf,
@@ -66,6 +67,7 @@ export function Settings() {
   const [knusprPassword, setKnusprPassword] = createSignal('');
   const [connecting, setConnecting] = createSignal(false);
   const [syncing, setSyncing] = createSignal(false);
+  const [syncProgress, setSyncProgress] = createSignal<string | null>(null);
   const [disconnecting, setDisconnecting] = createSignal(false);
   const [message, setMessage] = createSignal<{ type: 'success' | 'error'; text: string } | null>(null);
 
@@ -223,20 +225,81 @@ export function Settings() {
     }
   };
 
-  const handleSync = async () => {
-    setSyncing(true);
-    try {
-      const res = await fetchWithTimeout('/api/settings/integrations/knuspr/sync', { method: 'POST' });
-      const data = await res.json();
-      if (res.ok) {
-        showMessage('success', `Sync complete — ${data.importedCount} new orders imported`);
-        await fetchIntegrations();
-      } else {
-        showMessage('error', data.error || 'Sync failed');
+  /**
+   * Import answers 202 with a learning job. Poll it so a slow model reads as
+   * "Learning from your orders…" instead of a canceled request; after ten
+   * minutes the work continues server-side and the page stops pretending.
+   */
+  const followSyncJob = async (jobId: string, imported: number) => {
+    const deadline = Date.now() + 10 * 60 * 1000;
+    while (!disposed) {
+      let job: SyncJob;
+      try {
+        job = await readSyncJob(jobId);
+      } catch (failure) {
+        // A poll deadline is not a failed job; a 404 means the server restarted.
+        if (isTimeout(failure)) {
+          if (Date.now() > deadline) {
+            setSyncProgress('Still learning in the background — you can leave this page.');
+            return;
+          }
+          await new Promise((resolve) => setTimeout(resolve, 1000));
+          continue;
+        }
+        showMessage('error', failure instanceof Error ? failure.message : 'Could not read sync job');
+        return;
       }
+
+      setSyncProgress(syncJobCopy(job));
+      if (job.status === 'done') {
+        showMessage('success', `Sync complete — ${imported} new orders imported. ${syncJobCopy(job)}`);
+        await fetchIntegrations();
+        return;
+      }
+      if (job.status === 'error') {
+        showMessage('error', syncJobCopy(job));
+        return;
+      }
+      if (Date.now() > deadline) {
+        setSyncProgress('Still learning in the background — you can leave this page.');
+        return;
+      }
+      await new Promise((resolve) => setTimeout(resolve, 1000));
+    }
+  };
+
+  const handleSync = async () => {
+    if (syncing()) return;
+    setSyncing(true);
+    setSyncProgress('Starting sync…');
+    try {
+      // Import itself can page through the order history, so it keeps a longer
+      // deadline than a read; the LLM work no longer waits on this request.
+      const res = await fetchWithTimeout(
+        '/api/settings/integrations/knuspr/sync',
+        { method: 'POST' },
+        60_000
+      );
+      const data = (await res.json().catch(() => ({}))) as {
+        importedCount?: number;
+        jobId?: string;
+        error?: string;
+      };
+      if (!res.ok) {
+        showMessage('error', data.error || 'Sync failed');
+        return;
+      }
+      const imported = Number(data.importedCount ?? 0);
+      if (!data.jobId) {
+        showMessage('success', `Sync complete — ${imported} new orders imported`);
+        await fetchIntegrations();
+        return;
+      }
+      await followSyncJob(data.jobId, imported);
     } catch {
       showMessage('error', 'Network error during sync');
     } finally {
+      setSyncProgress(null);
       setSyncing(false);
     }
   };
@@ -426,6 +489,11 @@ export function Settings() {
                         Disconnect
                       </button>
                     </div>
+                    <Show when={syncProgress()}>
+                      <p class="text-xs opacity-70" aria-live="polite">
+                        {syncProgress()}
+                      </p>
+                    </Show>
                   </div>
                 )}
               </Show>

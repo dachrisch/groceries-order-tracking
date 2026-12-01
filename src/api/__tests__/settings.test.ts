@@ -19,6 +19,14 @@ vi.mock('../../lib/order-importer', () => ({
   importOrders: vi.fn().mockResolvedValue({ importedCount: 5 }),
 }));
 
+// Learning runs in a job now: the endpoint must hand back its id, not wait for the LLM.
+vi.mock('../../lib/bot/learning-jobs', () => ({
+  startLearningJob: vi.fn(),
+  getLearningJob: vi.fn(),
+}));
+
+import { startLearningJob, getLearningJob } from '../../lib/bot/learning-jobs';
+
 beforeAll(setupTestDB);
 afterAll(teardownTestDB);
 
@@ -29,6 +37,10 @@ describe('Settings / integrations endpoints', () => {
     await clearDB();
     await registerUser();
     cookies = await loginUser();
+    vi.mocked(startLearningJob).mockReset().mockReturnValue({
+      id: 'job-1', userId: 'user-1', status: 'pending', createdAt: 1,
+    });
+    vi.mocked(getLearningJob).mockReset();
   });
 
   describe('GET /api/settings/integrations', () => {
@@ -179,8 +191,9 @@ describe('Settings / integrations endpoints', () => {
         .set('Cookie', syncCookies)
         .set('x-csrf-token', syncToken);
 
-      expect(res.status).toBe(200);
-      expect(res.body.importedCount).toBe(5);
+      expect(res.status).toBe(202);
+      expect(res.body).toMatchObject({ importedCount: 5, jobId: 'job-1', status: 'pending' });
+      expect(startLearningJob).toHaveBeenCalledWith(expect.any(String));
     });
 
     it('returns 404 when Knuspr is not connected', async () => {
@@ -203,6 +216,31 @@ describe('Settings / integrations endpoints', () => {
           .set('Cookie', csrfCookies)
           .set('x-csrf-token', token)).status
       ).toBe(401);
+    });
+
+    it('polls the learning job for the signed-in user', async () => {
+      vi.mocked(getLearningJob).mockReturnValue({
+        id: 'job-1', userId: 'user-1', status: 'done', createdAt: 1, finishedAt: 2,
+        result: { occasionsDetected: 2, recipesDiscovered: 1 },
+      });
+
+      const res = await request(app)
+        .get('/api/settings/integrations/knuspr/sync/jobs/job-1')
+        .set('Cookie', cookies);
+
+      expect(res.status).toBe(200);
+      expect(res.body).toMatchObject({ id: 'job-1', status: 'done', result: { occasionsDetected: 2 } });
+      expect(getLearningJob).toHaveBeenCalledWith(expect.any(String), 'job-1');
+    });
+
+    it('returns 404 when the learning job belongs to someone else', async () => {
+      vi.mocked(getLearningJob).mockReturnValue(null);
+
+      const res = await request(app)
+        .get('/api/settings/integrations/knuspr/sync/jobs/job-1')
+        .set('Cookie', cookies);
+
+      expect(res.status).toBe(404);
     });
   });
 });

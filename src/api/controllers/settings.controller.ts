@@ -4,9 +4,8 @@ import { encrypt } from '../../lib/crypto';
 import { loginToKnuspr } from '../../lib/knuspr-auth';
 import { importOrders } from '../../lib/order-importer';
 import { invalidateProductGroupCache, rebuildProductGroups } from '../../lib/bot/product-groups';
-import { matchRunsToOrders, tagOccasionOrders } from '../../lib/bot/order-matching';
-import { detectOccasions } from '../../lib/bot/occasions';
-import { discoverRecipes } from '../../lib/bot/recipes';
+import { matchRunsToOrders } from '../../lib/bot/order-matching';
+import { getLearningJob, startLearningJob } from '../../lib/bot/learning-jobs';
 // Note: utils.ts declares the global Express.Request augmentation (userId, derivedKey),
 // so req.userId and req.derivedKey are typed without any casting.
 import '../utils';
@@ -68,18 +67,22 @@ export async function handleSyncKnuspr(req: Request, res: Response) {
     const result = await importOrders(req.userId, key, integration);
     await Integration.findByIdAndUpdate(integration._id, { lastSyncAt: new Date() });
 
-    // Learning runs after every sync: rebuild product groups, then match the
-    // new orders against open bot runs and occasion baskets.
+    // Deterministic work stays in the request; the LLM calls (occasion naming and
+    // recipe discovery) run as a job the UI polls. `detectOccasions` tags occasion
+    // orders itself, so there is no second tagging pass here.
     invalidateProductGroupCache(req.userId);
     await rebuildProductGroups(req.userId);
-    await detectOccasions(req.userId);
     await matchRunsToOrders(req.userId);
-    await tagOccasionOrders(req.userId);
-    // At most daily and only when groups changed; never blocks the sync result.
-    void discoverRecipes(req.userId).catch((error) => console.error('recipe discovery failed:', error));
+    const job = startLearningJob(req.userId);
 
-    res.json(result);
+    res.status(202).json({ ...result, jobId: job.id, status: job.status });
   } catch (err: unknown) {
     res.status(500).json({ error: (err as Error).message });
   }
+}
+
+export function handleGetSyncJob(req: Request, res: Response) {
+  const job = getLearningJob(req.userId, req.params.id);
+  if (!job) return res.status(404).json({ error: 'Learning job not found. Sync again.' });
+  res.json(job);
 }

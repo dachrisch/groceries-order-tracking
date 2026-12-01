@@ -57,6 +57,10 @@
   spinner with no way out.
 - `lib/sync.ts` — the one reading of the EDEKA capture state (`waiting`,
   `connected`, `offline`) plus the seven-day staleness threshold.
+- `lib/knuspr-sync.ts` — reads and words the Knuspr learning job that
+  `POST /api/settings/integrations/knuspr/sync` returns (`202 { jobId }`).
+  Settings polls it so a slow LLM chain reads as "Learning from your orders…"
+  instead of a request the 15 s deadline cancels.
 - `lib/overlays.ts` — signals that let any surface open Ask, search or the
   shopping-list flow.
 - `index.css` — Tailwind 4 + DaisyUI theme.
