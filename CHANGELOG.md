@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.17.0](https://github.com/dachrisch/groceries-order-tracking/compare/v1.16.27...v1.17.0) (2026-12-01)
+
+
+### Features
+
+* **sync:** run LLM learning as a polled background job ([e62a1fd](https://github.com/dachrisch/groceries-order-tracking/commit/e62a1fd8643ab716d3c1778edc348b3c6b99b40b))
+* **sync:** run LLM learning as a polled background job ([f574daf](https://github.com/dachrisch/groceries-order-tracking/commit/f574daf9d5b044f65ae74124194622be3b662930))
+
 ## [1.16.27](https://github.com/dachrisch/groceries-order-tracking/compare/v1.16.26...v1.16.27) (2026-12-01)
 
 
