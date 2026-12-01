@@ -448,7 +448,16 @@ export async function handleUpdateSettings(req: Request, res: Response) {
   try {
     const settings = await BotSettings.findOneAndUpdate(
       { userId: req.userId },
-      { $set: parsed.data, $setOnInsert: { userId: req.userId } },
+      {
+        $set: {
+          ...(parsed.data.maxEuro !== undefined && { maxEuro: parsed.data.maxEuro }),
+          ...(parsed.data.maxItems !== undefined && { maxItems: parsed.data.maxItems }),
+          ...(parsed.data.horizonDays !== undefined && { horizonDays: parsed.data.horizonDays }),
+          ...(parsed.data.deliveryLeadDays !== undefined && { deliveryLeadDays: parsed.data.deliveryLeadDays }),
+          ...(parsed.data.opencodeEnabled !== undefined && { opencodeEnabled: parsed.data.opencodeEnabled }),
+        },
+        $setOnInsert: { userId: req.userId },
+      },
       { upsert: true, returnDocument: 'after', setDefaultsOnInsert: true }
     ).lean();
 

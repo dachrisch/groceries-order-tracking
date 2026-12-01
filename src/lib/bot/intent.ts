@@ -29,41 +29,48 @@ export interface ParsePlanOptions {
 }
 
 const CONFIRM_PATTERN = /^(?:yes|yep|yeah|ok|okay|sure|confirm|go ahead|do it|ja|los|sicher|add it|add)[.!]?$/i;
-const REMOVE_NEXT_TIME_PATTERN = /^(?:no|ohne|remove|drop|skip)\s+(.+?)\s+next\s+time[.!]?$/i;
-const REMOVE_FROM_PATTERN = /^(?:remove|drop|skip|no)\s+(.+?)\s+(?:from|in|bei)\s+(.+?)[.!]?$/i;
 
 const WEEKLY_PATTERN =
   /(?:fill|refill|restock|stock up|order).*(?:week|inventory|weekly|basics|usual)|(?:this|next)\s+week|^weekly$|^fill$|^restock\b/i;
 /** Words that mean "my regular groceries" when combined with a time limit. */
 const WEEKLY_WORDS =
   /\b(?:food|groceries|grocery|stuff|basics|usual|inventory|essen|lebensmittel|einkauf|vorrat|vorraete|sachen)\b/i;
-const UNTIL_PATTERN = /\b(?:till|until|til|bis|through|thru|by)\s+(.+)$/i;
 const END_OF_WEEK_PATTERN = /\b(?:end of (?:the )?week|weekend|wochenende|ende der woche)\b/i;
 
-const OCCASION_PATTERN =
-  /^(.*?)\s+(?:for|für|fuer)\s+(\d{1,3})\b(?:\s+(?:people|persons|person|personen|leute|gäste|gaeste|guests|pax))?(.*)$/i;
+const OCCASION_INTRODUCER = /\s+(?:for|für|fuer)\s+/i;
+const OCCASION_SERVINGS = /^(\d{1,3})\b(?:\s+(?:people|persons|person|personen|leute|gäste|gaeste|guests|pax))?/i;
 const OCCASION_LEADING_FILLER =
   /^(?:(?:i|we|ich|wir)\s+(?:have|has|had|want|wants|need|needs|plan|make|do|host|habe|haben|brauche|brauchen|mache|machen)\s+)?(?:(?:a|an|the|my|our|some|ein|eine|einen)\s+)?(?:(?:order|get|buy|make|plan|cook)\s+)?/i;
-const OCCASION_TRAILING_FILLER =
-  /\s+(?:event|party|night|evening|dinner|abend|feier|essen|treffen)$/i;
-const SPLIT_PATTERN = /\s*(?:[,;&]|\band\b|\bund\b|\bplus\b|\balso\b)\s*/i;
+const SEGMENT_DELIMITER = /[,;&]|\b(?:and|und|plus|also)\b/gi;
+const UNTIL_INTRODUCER = /\b(?:till|until|til|bis|through|thru|by)\s+/i;
+
+const OCCASION_TRAILING_WORDS = new Set(['event', 'party', 'night', 'evening', 'dinner', 'abend', 'feier', 'essen', 'treffen']);
 
 function cleanOccasionName(raw: string): string | null {
   let name = raw.trim().replace(OCCASION_LEADING_FILLER, '').trim();
-  name = name.replace(OCCASION_TRAILING_FILLER, '').trim();
+  const lastSpace = name.lastIndexOf(' ');
+  const trailingWord = name.slice(lastSpace + 1).toLowerCase();
+  if (lastSpace > 0 && OCCASION_TRAILING_WORDS.has(trailingWord)) {
+    name = name.slice(0, lastSpace).trim();
+  }
   if (!name || name.split(/\s+/).length > 3) return null;
   return name.toLowerCase();
 }
 
 function parseOccasionSegment(segment: string, now: Date): BotAction | null {
-  const match = segment.match(OCCASION_PATTERN);
-  if (!match) return null;
-  const servings = Number(match[2]);
+  const introducer = OCCASION_INTRODUCER.exec(segment);
+  if (!introducer) return null;
+  const dish = segment.slice(0, introducer.index);
+  const tail = segment.slice(introducer.index + introducer[0].length);
+  const servingsMatch = OCCASION_SERVINGS.exec(tail);
+  if (!servingsMatch) return null;
+  const servings = Number(servingsMatch[1]);
   if (!Number.isFinite(servings) || servings <= 0 || servings > 100) return null;
-  const occasion = cleanOccasionName(match[1]);
+  const occasion = cleanOccasionName(dish);
   if (!occasion) return null;
 
-  const rest = match[3].trim().replace(/[.!]+$/, '');
+  let rest = tail.slice(servingsMatch[0].length).trim();
+  while (rest.endsWith('.') || rest.endsWith('!')) rest = rest.slice(0, -1).trimEnd();
   if (!rest) return { type: 'occasion', occasion, servings };
   const date = resolveDatePhrase(rest, now);
   // An unexplained tail ("for 6 with my in-laws who are vegan") is for the LLM.
@@ -75,9 +82,9 @@ function parseWeeklySegment(segment: string, now: Date): BotAction | null {
   const isWeekly = WEEKLY_PATTERN.test(segment) || WEEKLY_WORDS.test(segment) || END_OF_WEEK_PATTERN.test(segment);
   if (!isWeekly) return null;
 
-  const until = segment.match(UNTIL_PATTERN);
+  const until = UNTIL_INTRODUCER.exec(segment);
   if (until) {
-    const date = resolveDatePhrase(until[1], now);
+    const date = resolveDatePhrase(segment.slice(until.index + until[0].length), now);
     return date ? { type: 'weekly', until: date } : null;
   }
   if (END_OF_WEEK_PATTERN.test(segment)) {
@@ -109,24 +116,41 @@ function dedupe(actions: BotAction[]): BotAction[] {
 /** Fast, deterministic parser. Returns null when any part is unclear. */
 export function parsePlanFast(text: string, now: Date = new Date()): BotPlan | null {
   const trimmed = text.trim();
-  if (!trimmed) return null;
+  if (!trimmed || trimmed.length > 500) return null;
 
   if (CONFIRM_PATTERN.test(trimmed)) return { actions: [{ type: 'confirm' }] };
 
-  const removeNextTime = trimmed.match(REMOVE_NEXT_TIME_PATTERN);
-  if (removeNextTime) {
-    return { actions: [{ type: 'correction', action: 'remove', item: removeNextTime[1].trim() }] };
+  const nextTime = /\s+next\s+time[.!]?$/i.exec(trimmed);
+  if (nextTime) {
+    const head = trimmed.slice(0, nextTime.index);
+    const command = /^(?:no|ohne|remove|drop|skip)\s+/i.exec(head);
+    const item = command ? head.slice(command[0].length).trim() : '';
+    if (item) return { actions: [{ type: 'correction', action: 'remove', item }] };
   }
-  const removeFrom = trimmed.match(REMOVE_FROM_PATTERN);
-  if (removeFrom) {
-    return {
-      actions: [{ type: 'correction', action: 'remove', item: removeFrom[1].trim(), occasion: removeFrom[2].trim() }],
-    };
+  const removePrefix = /^(?:remove|drop|skip|no)\s+/i.exec(trimmed);
+  if (removePrefix) {
+    const remainder = trimmed.slice(removePrefix[0].length).replace(/[.!]$/, '').trim();
+    const connector = /\s+(?:from|in|bei)\s+/i.exec(remainder);
+    const item = connector ? remainder.slice(0, connector.index).trim() : '';
+    const occasion = connector ? remainder.slice(connector.index + connector[0].length).trim() : '';
+    if (item && occasion) {
+      return {
+        actions: [{ type: 'correction', action: 'remove', item, occasion }],
+      };
+    }
   }
 
-  const segments = trimmed.split(SPLIT_PATTERN).map((part) => part.trim()).filter(Boolean);
+  const segments: string[] = [];
+  let segmentStart = 0;
+  SEGMENT_DELIMITER.lastIndex = 0;
+  for (const delimiter of trimmed.matchAll(SEGMENT_DELIMITER)) {
+    segments.push(trimmed.slice(segmentStart, delimiter.index).trim());
+    segmentStart = delimiter.index! + delimiter[0].length;
+  }
+  segments.push(trimmed.slice(segmentStart).trim());
+  const nonEmptySegments = segments.filter(Boolean);
   const actions: BotAction[] = [];
-  for (const segment of segments) {
+  for (const segment of nonEmptySegments) {
     const action = parseOccasionSegment(segment, now) ?? parseWeeklySegment(segment, now);
     if (!action) return null;
     actions.push(action);

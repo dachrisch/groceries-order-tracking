@@ -371,12 +371,15 @@ export async function handleUpdateProductLink(req: Request, res: Response) {
 
   try {
     if (edekaTextKey === null) {
-      await ProductLink.deleteOne({ userId: req.userId, knusprProductId });
+      await ProductLink.deleteOne({
+        userId: { $eq: req.userId },
+        knusprProductId: { $eq: knusprProductId },
+      });
       return res.json({ knusprProductId, link: null });
     }
 
     await ProductLink.findOneAndUpdate(
-      { userId: req.userId, knusprProductId },
+      { userId: { $eq: req.userId }, knusprProductId: { $eq: knusprProductId } },
       { $set: { edekaTextKey, confidence: 1, source: 'manual' } },
       { upsert: true }
     );
