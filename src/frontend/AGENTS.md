@@ -6,9 +6,12 @@
   the old paths (`/products`, `/inventory`, `/orders`, `/in-store`), and the
   `/bot` and `/lists` entry pages that open an overlay over a destination.
 - `App.tsx` — root layout: session check, desktop drawer, mobile bottom tabs,
-  search and location headers. Mounts `AskHub`, `ListFlow`, `SearchOverlay` and
-  `BotPanel` so Ask, the shopping list, search and location are reachable from
-  every page.
+  search and location headers. Mounts `AskHub`, `ListFlow`, `SearchOverlay`,
+  `BotPanel` and the cart summary so Ask, the shopping list, search, location and
+  the Knuspr cart are reachable from every page. Device-dependent navigation:
+  desktop keeps Settings in the sidebar, while the five-slot mobile bar is
+  Overview, Groceries, Ask, Activity and Cart, and Settings lives in the avatar
+  menu there.
 - `pages/` — the five destinations: `Overview` (two-rate week card, due cards,
   recent activity and month spend), `Groceries` (one product list over both
   sources, with the product sheet), `Activity` (merged timeline plus bot runs),
@@ -24,7 +27,15 @@
   never shows a spinner; Settings owns the full card.
 - `components/AskHub.tsx` — the Ask sheet: Chat | Occasions | Groups.
   `components/ask/` holds the panes; `ChatPane` owns the job protocol.
-- `components/Sheet.tsx` — the shared bottom-sheet/desktop-panel primitive.
+- `components/Sheet.tsx` — the shared bottom-sheet/desktop-panel primitive. A
+  sheet mounted inside the drawer side or the mobile tab bar needs a `<Portal>`:
+  both create a containing block, so `fixed` would be centred on them, not the
+  viewport.
+- `components/CartSummary.tsx` — the Knuspr cart as a summary trigger: a block
+  above the user row in the desktop sidebar (an icon with a count badge when the
+  sidebar is collapsed) and the mobile tab slot. Both open one portalled `Sheet`
+  with the lines, the delta against the user's usual price and a link to
+  knuspr.de. The store is Knuspr only: EDEKA list lines never enter it.
 - `components/ListFlow.tsx` — the EDEKA shopping list sheet: typed or
   photographed lines, the matches, then the Aztec share code. Activity opens it
   with "New list", Groceries when the destination is the EDEKA list or a
@@ -45,6 +56,14 @@
   sheet.
 - `components/BotPanel.tsx` — the desktop chat drawer, also built on `ChatPane`.
 - `lib/location.tsx` — the one `GET /api/location` read, shared through context.
+- `lib/cart-store.tsx` — the one `GET /api/cart` read, shared through context so
+  the sidebar block and the mobile tab cannot disagree or fetch twice. Reads on
+  mount and after `bot-run-complete`; never polls. A `{ cart: null }` answer is
+  not proof of an empty cart — the endpoint returns it for a missing account and
+  a failed upstream check too.
+- `lib/cart.ts` — cart wire types and the pure decisions: line count and total,
+  the price delta against the user's usual price, and the copy for not
+  connected / unreadable / out of reach / empty.
 - `lib/browse.ts` — wire types for `GET /api/products` and the lookups that keep
   a stat keyed per provider (`addTargetFor`, `offerFor`, `providersOf`).
 - `lib/basket-target.ts` — `resolveAdd`, the pure decision behind every `+`:
@@ -77,6 +96,9 @@
 - A `+` goes through `POST /api/basket/add` with the location's destination.
   Availability and guardrails are the server's decision: the button shows the
   `409` reason, it does not pretend to be the guard.
+- The cart summary reads `GET /api/cart` and nothing else. It is Knuspr only —
+  EDEKA list lines are a different basket — and it is not a checkout: the action
+  opens knuspr.de in a new tab.
 - Use DaisyUI classes (`card`, `btn`, `badge`, `stats`, `alert`, `input`)
   and the existing rounded/soft visual language. Icons come from
   `lucide-solid`.
@@ -84,9 +106,9 @@
   `ChatPane` polls `GET /api/bot/jobs/:id`. Keep the polling and progress
   state there, not in a drawer or a hub pane.
 - After a bot run, dispatch/observe the `bot-run-complete` event so other
-  pages (cart drawer, inventory) can refresh. `ChatPane`, `OccasionsPane` and
-  `BasketAddButton` dispatch it; `Overview`, `Groceries`, `Activity` and
-  `OccasionsPane` listen.
+  pages (the cart summary, inventory) can refresh. `ChatPane`, `OccasionsPane`
+  and `BasketAddButton` dispatch it; `Overview`, `Groceries`, `Activity`, the
+  cart store and `OccasionsPane` listen.
 - Empty is a state, not a missing fallback: use `StatePanel` and name the reason
   and one action. "Nothing due", "nothing in this range" and "no products yet"
   are different states with different ways out. A shopping list whose lines are

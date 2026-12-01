@@ -33,8 +33,9 @@ considered done. `npm run build` is **not** a type check — vite and esbuild st
 types without looking at them. `npx tsc --noEmit` cannot read this repo's
 `tsconfig.json` under TypeScript 7 (`moduleResolution=node10` and `baseUrl` were
 removed), so `npm run typecheck` runs `tsc --ignoreConfig` twice over the
-in-store/opencode surface (lib + api modules, then the page with Solid's JSX
-settings). CI does not type-check yet; run it yourself. The rest of the tree
+in-store/opencode surface and the cart summary (lib + api modules, then the
+Solid pages with JSX settings). CI does not type-check yet; run it yourself. The
+rest of the tree
 (`src/api/app.ts`, the bot/order controllers, `src/models`) still has
 `--strict` errors from before this script existed, which is why the scope is
 narrow.
