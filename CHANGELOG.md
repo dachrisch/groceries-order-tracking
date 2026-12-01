@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.0](https://github.com/dachrisch/groceries-order-tracking/compare/v1.17.0...v1.18.0) (2026-12-01)
+
+
+### Features
+
+* **frontend:** bring the Knuspr cart back into the shell ([#765](https://github.com/dachrisch/groceries-order-tracking/issues/765)) ([f42a698](https://github.com/dachrisch/groceries-order-tracking/commit/f42a6980c77bf8bcc989563ff710914727edd4ec))
+
 ## [1.17.0](https://github.com/dachrisch/groceries-order-tracking/compare/v1.16.27...v1.17.0) (2026-12-01)
 
 
