@@ -1,0 +1,6 @@
+---
+# Deploy bundle for the groceries app (pinned in cda/servyy-container).
+compose:
+  pull: missing
+env:
+  - {src: env/.env.j2, dest: groceries.env}
