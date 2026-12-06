@@ -2,6 +2,17 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.3](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.2...v1.18.3) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** update dependency lucide-solid to v1.87.0 ([#774](https://github.com/dachrisch/groceries-order-tracking/issues/774)) ([e5ec0c5](https://github.com/dachrisch/groceries-order-tracking/commit/e5ec0c5c1cabbf7bd3346787905db318a9292f50))
+* **deps:** update dependency lucide-solid to v1.88.0 ([#777](https://github.com/dachrisch/groceries-order-tracking/issues/777)) ([a2bc893](https://github.com/dachrisch/groceries-order-tracking/commit/a2bc8937995156ce27e9a15a668e630b737903e7))
+* **deps:** update dependency mongodb to v7.10.0 ([#775](https://github.com/dachrisch/groceries-order-tracking/issues/775)) ([7d0b7c8](https://github.com/dachrisch/groceries-order-tracking/commit/7d0b7c8211c47df03a4f3c9bf6eefc0266dd8bf4))
+* **deps:** update dependency mongoose to v9.13.2 ([#772](https://github.com/dachrisch/groceries-order-tracking/issues/772)) ([836835a](https://github.com/dachrisch/groceries-order-tracking/commit/836835a82ab6cbcebd972e17e9978ae3a78a3896))
+* **deps:** update dependency undici to v8.14.1 ([#776](https://github.com/dachrisch/groceries-order-tracking/issues/776)) ([132241f](https://github.com/dachrisch/groceries-order-tracking/commit/132241f6627d4551621eedb5782b6eb067189184))
+
 ## [1.18.2](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.1...v1.18.2) (2026-12-02)
 
 
