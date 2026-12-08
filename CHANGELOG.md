@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.4](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.3...v1.18.4) (2026-12-08)
+
+
+### Bug Fixes
+
+* **deps:** update dependency mongodb-memory-server to v11.5.0 ([#785](https://github.com/dachrisch/groceries-order-tracking/issues/785)) ([d5442af](https://github.com/dachrisch/groceries-order-tracking/commit/d5442af50dd9065d867980a8b27a40bcd50aff61))
+* **deps:** update dependency mongodb-memory-server to v12 ([#786](https://github.com/dachrisch/groceries-order-tracking/issues/786)) ([20bbc8a](https://github.com/dachrisch/groceries-order-tracking/commit/20bbc8af539c7de02d4fff198c6064aeff6ebd98))
+
 ## [1.18.3](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.2...v1.18.3) (2026-12-08)
 
 
