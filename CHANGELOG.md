@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.5](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.4...v1.18.5) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** update dependency helmet to v9 ([#788](https://github.com/dachrisch/groceries-order-tracking/issues/788)) ([0dbae2f](https://github.com/dachrisch/groceries-order-tracking/commit/0dbae2f889836476e22039afd14aa09fd037f072))
+
 ## [1.18.4](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.3...v1.18.4) (2026-12-08)
 
 
