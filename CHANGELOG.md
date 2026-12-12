@@ -2,6 +2,18 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.7](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.6...v1.18.7) (2026-12-12)
+
+
+### Bug Fixes
+
+* **deps:** update dependency express-rate-limit to v8.7.6 ([#794](https://github.com/dachrisch/groceries-order-tracking/issues/794)) ([e210135](https://github.com/dachrisch/groceries-order-tracking/commit/e210135b135295a55363f7a166cdc012a2b2a451))
+* **deps:** update dependency jsdom to v31.1.0 ([#795](https://github.com/dachrisch/groceries-order-tracking/issues/795)) ([9512229](https://github.com/dachrisch/groceries-order-tracking/commit/9512229af2965e1f6d9e2d9c2757a925d528f3b6))
+* **deps:** update dependency jsdom to v31.2.0 ([#797](https://github.com/dachrisch/groceries-order-tracking/issues/797)) ([a31c4b5](https://github.com/dachrisch/groceries-order-tracking/commit/a31c4b53d0e318a6af795d1497dc577d1c3a4649))
+* **deps:** update dependency lucide-solid to v1.90.0 ([#798](https://github.com/dachrisch/groceries-order-tracking/issues/798)) ([bd68f0e](https://github.com/dachrisch/groceries-order-tracking/commit/bd68f0e3b391117bbb0343d3eb1548ae38ac16ba))
+* **deps:** update dependency lucide-solid to v1.91.0 ([#800](https://github.com/dachrisch/groceries-order-tracking/issues/800)) ([dceea44](https://github.com/dachrisch/groceries-order-tracking/commit/dceea449f9df95d2f2615cfd0a3a1e3dfb989f70))
+* **deps:** update dependency solid-js to v1.9.21 ([#799](https://github.com/dachrisch/groceries-order-tracking/issues/799)) ([e8b1487](https://github.com/dachrisch/groceries-order-tracking/commit/e8b1487b118bd019d57f477e93332189caced750))
+
 ## [1.18.6](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.5...v1.18.6) (2026-12-10)
 
 
