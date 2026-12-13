@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.8](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.7...v1.18.8) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** update dependency tsx to v4.23.16 ([#802](https://github.com/dachrisch/groceries-order-tracking/issues/802)) ([8b9ae2b](https://github.com/dachrisch/groceries-order-tracking/commit/8b9ae2bbb7ad53bd5a647b6137d82fba305a12e4))
+
 ## [1.18.7](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.6...v1.18.7) (2026-12-12)
 
 
