@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.9](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.8...v1.18.9) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** update dependency jsdom to v31.3.0 ([#804](https://github.com/dachrisch/groceries-order-tracking/issues/804)) ([d51be20](https://github.com/dachrisch/groceries-order-tracking/commit/d51be2095518e91cc122569549a12f525e1dd10e))
+
 ## [1.18.8](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.7...v1.18.8) (2026-12-13)
 
 
