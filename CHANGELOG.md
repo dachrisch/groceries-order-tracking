@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.10](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.9...v1.18.10) (2026-12-13)
+
+
+### Bug Fixes
+
+* **deps:** update dependency solid-js to v1.9.21 ([#801](https://github.com/dachrisch/groceries-order-tracking/issues/801)) ([ef23e82](https://github.com/dachrisch/groceries-order-tracking/commit/ef23e82083232dcbebea2850b06899011d284d29))
+
 ## [1.18.9](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.8...v1.18.9) (2026-12-13)
 
 
