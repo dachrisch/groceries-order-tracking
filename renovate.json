@@ -38,6 +38,12 @@
       "matchPackageNames": ["solid-js", "@solidjs/web", "@solidjs/router", "vite-plugin-solid"],
       "matchUpdateTypes": ["major"],
       "enabled": false
+    },
+    {
+      "description": "Hold the cookie major: the csurf override pins cookie 0.7.2 to patch the advisory in csurf's own cookie 0.4.0, and csurf is CommonJS using cookie.parse/serialize. cookie 2 is ESM-only and renamed those to parseCookie/stringifySetCookie, so the override turns every CSRF request into a 500. 0.7.2 is the version express and cookie-parser already use. Revisit when csurf is replaced.",
+      "matchPackageNames": ["cookie"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
     }
   ]
 }
