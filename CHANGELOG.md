@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.19](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.18...v1.18.19) (2026-12-18)
+
+
+### Bug Fixes
+
+* **deps:** update dependency typescript to v7.1.2 ([#826](https://github.com/dachrisch/groceries-order-tracking/issues/826)) ([926257d](https://github.com/dachrisch/groceries-order-tracking/commit/926257d566660ddd19a9f3a49bb94a07a4a9bd9a))
+
 ## [1.18.18](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.17...v1.18.18) (2026-12-17)
 
 
