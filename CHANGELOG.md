@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.22](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.21...v1.18.22) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update dependency oxlint to v1.99.0 ([#832](https://github.com/dachrisch/groceries-order-tracking/issues/832)) ([72c5a75](https://github.com/dachrisch/groceries-order-tracking/commit/72c5a75b16023f422c2c7cdaa571258bc2d4c408))
+
 ## [1.18.21](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.20...v1.18.21) (2026-12-21)
 
 
