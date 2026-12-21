@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.21](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.20...v1.18.21) (2026-12-21)
+
+
+### Bug Fixes
+
+* **deps:** update dependency vite to v8.4.5 ([#830](https://github.com/dachrisch/groceries-order-tracking/issues/830)) ([83e600b](https://github.com/dachrisch/groceries-order-tracking/commit/83e600b2acec909d17b84cb83fee57a20729436a))
+
 ## [1.18.20](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.19...v1.18.20) (2026-12-19)
 
 
