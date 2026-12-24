@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.27](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.26...v1.18.27) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update dependency mongodb to v8 ([#834](https://github.com/dachrisch/groceries-order-tracking/issues/834)) ([412c2f0](https://github.com/dachrisch/groceries-order-tracking/commit/412c2f04afe086844d436434394401bdbba03519))
+
 ## [1.18.26](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.25...v1.18.26) (2026-12-24)
 
 
