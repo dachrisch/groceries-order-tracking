@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.26](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.25...v1.18.26) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update dependency chart.js to v4.6.4 ([#841](https://github.com/dachrisch/groceries-order-tracking/issues/841)) ([21fcc04](https://github.com/dachrisch/groceries-order-tracking/commit/21fcc047784def316013ec66e0608e1fd1571a4d))
+
 ## [1.18.25](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.24...v1.18.25) (2026-12-24)
 
 
