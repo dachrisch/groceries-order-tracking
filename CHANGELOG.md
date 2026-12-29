@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.30](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.29...v1.18.30) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** update dependency mongoose to v9.14.1 ([#849](https://github.com/dachrisch/groceries-order-tracking/issues/849)) ([043ac8c](https://github.com/dachrisch/groceries-order-tracking/commit/043ac8ce4969a58c1df0e3608bae277861e78cd6))
+* **deps:** update dependency tsx to v4.23.18 ([#848](https://github.com/dachrisch/groceries-order-tracking/issues/848)) ([37e53af](https://github.com/dachrisch/groceries-order-tracking/commit/37e53af50e5282cf3eec1b01f650f3841fc155f6))
+
 ## [1.18.29](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.28...v1.18.29) (2026-12-28)
 
 
