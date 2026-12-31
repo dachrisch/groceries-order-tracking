@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
+## [1.18.33](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.32...v1.18.33) (2026-12-31)
+
+
+### Bug Fixes
+
+* **deps:** update dependency lucide-solid to v1.98.0 ([#855](https://github.com/dachrisch/groceries-order-tracking/issues/855)) ([7e5a754](https://github.com/dachrisch/groceries-order-tracking/commit/7e5a754bab3578e7ad1a2f13d43e2c1976758885))
+
 ## [1.18.32](https://github.com/dachrisch/groceries-order-tracking/compare/v1.18.31...v1.18.32) (2026-12-30)
 
 
